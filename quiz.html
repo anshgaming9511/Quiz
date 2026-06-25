@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mixed Quiz Challenge</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#4facfe,#00f2fe);
+    margin:0;
+    padding:20px;
+}
+
+.container{
+    max-width:500px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:15px;
+    box-shadow:0 0 15px rgba(0,0,0,0.2);
+}
+
+h1{
+    text-align:center;
+}
+
+.info{
+    display:flex;
+    justify-content:space-between;
+    font-weight:bold;
+    margin-bottom:15px;
+}
+
+.question{
+    font-size:20px;
+    margin-bottom:15px;
+}
+
+.option{
+    width:100%;
+    padding:12px;
+    margin:8px 0;
+    border:none;
+    border-radius:8px;
+    background:#f1f1f1;
+    cursor:pointer;
+    font-size:16px;
+}
+
+.option:hover{
+    background:#d9ecff;
+}
+
+#result{
+    text-align:center;
+}
+
+button.restart{
+    padding:10px 20px;
+    border:none;
+    background:#2196f3;
+    color:white;
+    border-radius:8px;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🎮 Mixed Quiz Challenge</h1>
+
+<div class="info">
+<span>Score: <span id="score">0</span></span>
+<span>Time: <span id="timer">15</span>s</span>
+</div>
+
+<div id="quizBox">
+<div class="question" id="question"></div>
+
+<button class="option" onclick="checkAnswer(0)" id="opt0"></button>
+<button class="option" onclick="checkAnswer(1)" id="opt1"></button>
+<button class="option" onclick="checkAnswer(2)" id="opt2"></button>
+<button class="option" onclick="checkAnswer(3)" id="opt3"></button>
+</div>
+
+<div id="result"></div>
+
+</div>
+
+<script>
+
+const questions = [
+
+{
+q:"India ki capital kya hai?",
+o:["Mumbai","Delhi","Jaipur","Lucknow"],
+a:1
+},
+
+{
+q:"12 × 8 = ?",
+o:["84","96","102","88"],
+a:1
+},
+
+{
+q:"Sachin Tendulkar ko kis naam se jana jata hai?",
+o:["Hitman","Master Blaster","Captain Cool","Wall"],
+a:1
+},
+
+{
+q:"Taj Mahal kis city me hai?",
+o:["Delhi","Agra","Jaipur","Mumbai"],
+a:1
+},
+
+{
+q:"ISRO ka full form kya hai?",
+o:[
+"Indian Space Research Organisation",
+"India Science Research Office",
+"International Space Research Office",
+"Indian Satellite Research Organisation"
+],
+a:0
+},
+
+{
+q:"World Cup 2011 kisne jeeta tha?",
+o:["Australia","England","India","Pakistan"],
+a:2
+},
+
+{
+q:"Water ka chemical formula kya hai?",
+o:["CO2","H2O","O2","NaCl"],
+a:1
+},
+
+{
+q:"Largest planet kaunsa hai?",
+o:["Earth","Mars","Jupiter","Venus"],
+a:2
+},
+
+{
+q:"Indian Constitution kab lagu hua?",
+o:["1947","1950","1949","1952"],
+a:1
+},
+
+{
+q:"2² + 3² = ?",
+o:["13","10","12","15"],
+a:0
+}
+
+];
+
+let current = 0;
+let score = 0;
+let timer = 15;
+let interval;
+
+questions.sort(() => Math.random() - 0.5);
+
+function loadQuestion(){
+
+if(current >= questions.length){
+finishGame();
+return;
+}
+
+document.getElementById("question").innerText =
+questions[current].q;
+
+for(let i=0;i<4;i++){
+document.getElementById("opt"+i).innerText =
+questions[current].o[i];
+}
+
+timer = 15;
+document.getElementById("timer").innerText = timer;
+
+clearInterval(interval);
+
+interval = setInterval(()=>{
+timer--;
+document.getElementById("timer").innerText = timer;
+
+if(timer<=0){
+clearInterval(interval);
+current++;
+loadQuestion();
+}
+},1000);
+
+}
+
+function checkAnswer(selected){
+
+clearInterval(interval);
+
+if(selected === questions[current].a){
+score++;
+document.getElementById("score").innerText = score;
+}
+
+current++;
+loadQuestion();
+}
+
+function finishGame(){
+
+let highScore =
+localStorage.getItem("highscore") || 0;
+
+if(score > highScore){
+localStorage.setItem("highscore",score);
+highScore = score;
+}
+
+document.getElementById("quizBox").style.display="none";
+
+document.getElementById("result").innerHTML = `
+<h2>🏁 Quiz Finished!</h2>
+<h3>Your Score: ${score}/${questions.length}</h3>
+<h3>High Score: ${highScore}</h3>
+<button class="restart" onclick="location.reload()">
+Play Again
+</button>
+`;
+
+}
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
